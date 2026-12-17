@@ -1,0 +1,10 @@
+<resources>
+    <string name="widget_unavailable">Widget unavailable. Remove it from the stack.</string>
+    <string name="lock_description">Lock your screen with an assigned gesture. AetherFlow does not read screen content.</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#091726</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#96f3dc</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

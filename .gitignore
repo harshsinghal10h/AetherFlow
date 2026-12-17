@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+**/build/
+local.properties
+**/*.jks
+**/*.keystore
+app/src/main/jniLibs/
+rust-core/target/
+.idea/
+

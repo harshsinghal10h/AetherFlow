@@ -1,0 +1,30 @@
+uniform shader backdrop;
+uniform float2 bounds;
+uniform float radius;
+uniform float bevel;
+uniform float bend;
+uniform float fringe;
+uniform float glint;
+float sdf(float2 p) {
+    float2 q = abs(p - bounds*.5) - (bounds*.5 - radius);
+    float2 u = max(q, float2(0.0));
+    return min(max(q.x,q.y),0.0) + pow(dot(u*u,u*u),.25) - radius;
+}
+half4 sampleAt(float2 p) {
+    return backdrop.eval(clamp(p,float2(.5),bounds-.5));
+}
+half4 main(float2 p) {
+    float d = sdf(p);
+    float2 n = float2(sdf(p+float2(1,0))-sdf(p-float2(1,0)),
+                      sdf(p+float2(0,1))-sdf(p-float2(0,1)));
+    n /= max(.001,length(n));
+    float edge = 1.0-smoothstep(0.0,bevel,-d);
+    float2 loc = p-n*edge*edge*bend;
+    float2 delta = n*edge*fringe;
+    half4 center = sampleAt(loc);
+    half3 rgb = half3(sampleAt(loc+delta).r,center.g,sampleAt(loc-delta).b);
+    float fresnel = (.15+.85*max(0.,dot(n,float2(-.50,-.866))))*edge*edge;
+    float grain = fract(52.982*fract(dot(p,float2(.06711,.00584))))-.5;
+    rgb += half3(fresnel*glint+grain*.012);
+    return half4(clamp(rgb,half3(0.),half3(center.a)),center.a);
+}

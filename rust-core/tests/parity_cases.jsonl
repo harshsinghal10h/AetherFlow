@@ -1,0 +1,18 @@
+{"fn":"search","args":{"q":"yt","rows":[["a","YouTube"],["b","You"]]},"ok":["a"]}
+{"fn":"search","args":{"q":"Clcok","rows":[["x","Clock"],["y","Calculator"]]},"ok":["x"]}
+{"fn":"search","args":{"q":"","rows":[["b","Beta","",9,0],["a","Alpha","",1,0]]},"ok":["b","a"]}
+{"fn":"micro","args":"(125 * 4.5) + sqrt(144)","ok":["copy","574.5"]}
+{"fn":"micro","args":"72F to C","ok":["copy","22.22222222 c"]}
+{"fn":"micro","args":"5km to miles","ok":["copy","3.10685596 miles"]}
+{"fn":"micro","args":"2GB to MB","ok":["copy","2000 mb"]}
+{"fn":"micro","args":"2^3^2","ok":["copy","512"]}
+{"fn":"micro","args":"1 / 0","ok":null}
+{"fn":"micro","args":"example.com","ok":["url","example.com"]}
+{"fn":"micro","args":"6E 2045","ok":["flight","6E 2045"]}
+{"fn":"micro","args":"AI 101","ok":["flight","AI 101"]}
+{"fn":"fit","args":{"cols":4,"rows":2,"taken":[[0,0]]},"ok":[2,0]}
+{"fn":"fit","args":{"cols":2,"rows":2,"taken":[[0,0]]},"ok":null}
+{"fn":"fit","args":{"cols":2,"rows":2,"taken":[[0,0]],"overlap":true},"ok":[0,0]}
+{"fn":"slash","args":"/gl","ok":["/glass"]}
+{"fn":"icons","args":"<resources><item component=\"ComponentInfo{dev/A}\" drawable=\"icon\"/></resources>","ok":{"dev/A":"icon"}}
+{"fn":"triage","args":{"minutes":16,"now":551,"chosen":true,"urgent":true},"ok":{"break":true,"digest":false,"next":780}}

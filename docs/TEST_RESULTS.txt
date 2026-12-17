@@ -1,0 +1,77 @@
+Passed tests
+
+layout_solver::tests::bounds_and_full_page
+layout_solver::tests::extra_rail_entries
+backup_codec::migration_tests::nested_icons_and_privacy
+search_engine::tests::bounded_matches_reference
+rejects_invalid_archives
+desktop_and_dock_records_from_sqlite
+all_grid_sizes_stay_inside_bounds
+malformed
+nova_xml
+fixtures
+contrast
+backups
+query_sample
+FeatureTest.themeProfileDoesNotReplaceLayout
+FeatureTest.packLayersAndAliases
+FeatureTest.layoutReorderingAndFolderDrop
+FeatureTest.rollingSnapshotsAreBoundedAndPrivate
+FeatureTest.feedSafetyAndFormats
+FeatureTest.scheduleRollsOverMidnight
+FeatureTest.sessionsExcludeIdleAndResetAtBreak
+FeatureTest.migrationMapsFoldersAndWorkProfiles
+LauncherTest.gestureTargetsAndPrivacy
+LauncherTest.placementUsesSpansAndLayoutLock
+LauncherTest.navigate
+BridgeTest.sharedFixtures
+BridgeTest.rejectedRequest
+
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 25cbd218512a12e063ebaf883c4ab4d67537261850b225096474762be8149ab1
+Signer #1 certificate SHA-1 digest: 0ab71ad31029c59934a94a7fe647046e2816340e
+Signer #1 certificate MD5 digest: 87676c405aebc3f212e5e4b40af50a05
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 25cbd218512a12e063ebaf883c4ab4d67537261850b225096474762be8149ab1
+Signer #1 certificate SHA-1 digest: 0ab71ad31029c59934a94a7fe647046e2816340e
+Signer #1 certificate MD5 digest: 87676c405aebc3f212e5e4b40af50a05
+app/build/outputs/apk/debug/app-debug.apk
+No errors detected in compressed data of app/build/outputs/apk/debug/app-debug.apk.
+package: name='dev.aetherflow.launcher' versionCode='2' versionName='0.2.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'29'
+targetSdkVersion:'35'
+            A: android:name(0x01010003)="android.intent.category.HOME" (Raw: "android.intent.category.HOME")
+arm64-v8a
+    99: 000000000019de34  3756 FUNC    GLOBAL DEFAULT   13 Java_dev_aetherflow_bridge_AetherNative_exchange
+armeabi-v7a
+    92: 0011c1d1  2804 FUNC    GLOBAL DEFAULT   12 Java_dev_aetherflow_bridge_AetherNative_exchange
+x86_64
+    97: 00000000001ac530  5328 FUNC    GLOBAL DEFAULT   13 Java_dev_aetherflow_bridge_AetherNative_exchange
+app/build/outputs/apk/release/app-release-unsigned.apk
+No errors detected in compressed data of app/build/outputs/apk/release/app-release-unsigned.apk.
+package: name='dev.aetherflow.launcher' versionCode='2' versionName='0.2.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'29'
+targetSdkVersion:'35'
+            A: android:name(0x01010003)="android.intent.category.HOME" (Raw: "android.intent.category.HOME")
+arm64-v8a
+    99: 000000000019de34  3756 FUNC    GLOBAL DEFAULT   13 Java_dev_aetherflow_bridge_AetherNative_exchange
+armeabi-v7a
+    92: 0011c1d1  2804 FUNC    GLOBAL DEFAULT   12 Java_dev_aetherflow_bridge_AetherNative_exchange
+x86_64
+    97: 00000000001ac530  5328 FUNC    GLOBAL DEFAULT   13 Java_dev_aetherflow_bridge_AetherNative_exchange
+../AetherFlow-0.2.0.apk
+No errors detected in compressed data of ../AetherFlow-0.2.0.apk.
+package: name='dev.aetherflow.launcher' versionCode='2' versionName='0.2.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'29'
+targetSdkVersion:'35'
+            A: android:name(0x01010003)="android.intent.category.HOME" (Raw: "android.intent.category.HOME")
+arm64-v8a
+    99: 000000000019de34  3756 FUNC    GLOBAL DEFAULT   13 Java_dev_aetherflow_bridge_AetherNative_exchange
+armeabi-v7a
+    92: 0011c1d1  2804 FUNC    GLOBAL DEFAULT   12 Java_dev_aetherflow_bridge_AetherNative_exchange
+x86_64
+    97: 00000000001ac530  5328 FUNC    GLOBAL DEFAULT   13 Java_dev_aetherflow_bridge_AetherNative_exchange
+58468c81bb8952e8a8e3ee904b466064b8b8999a56b8f4e47ee695f5694ba7b9  app/build/outputs/apk/debug/app-debug.apk
+05a318bcf7c372ecc673bd8edfb29c78f375a52abbff08f89bf6f2c022e92e0a  app/build/outputs/apk/release/app-release-unsigned.apk
+8efdfef057b9e99ca2237879d28d114cc0f2e674e1dae16e78a32fa62bcfee03  ../AetherFlow-0.2.0.apk
+
