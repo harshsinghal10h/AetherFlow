@@ -8,6 +8,8 @@ These Android 15 test renders use sample entries. On a device the launcher reads
 
 ## Install and try
 
+[Download the 0.2.0 test APK in a ZIP](https://github.com/harshsinghal10h/AetherFlow/raw/refs/heads/main/downloads/AetherFlow-0.2.0-install.zip). Extract the APK before installing. This is the same build used in the [Android 10 upgrade test](docs/VERIFICATION.md). The ZIP contains one file. The extracted APK has SHA-256 `9d211b88d6310b52ae95d14965a9dfd61e4701d495c83e4b0efde1c696259169`.
+
 1. Install **AetherFlow-0.2.0.apk**, the optimized APK signed with a temporary Android debug key. With platform tools installed, run `adb install -r AetherFlow-0.2.0.apk` from your download directory. The larger `app-debug.apk` is for debugging. Both use the same test certificate.
 2. Open AetherFlow from the current launcher. Use the gear button and **Set default launcher** when ready. To return, use **Android Settings → Apps → Default apps → Home app** and select the previous launcher.
 3. Use the bottom menu for Apps. Hold an app to favorite it, edit its label, add it to a dock or place it on a desktop page. In Canvas, hold and drag a tile to move it.
