@@ -2,6 +2,10 @@
 
 A native Android home-screen replacement for Android 10 and newer. Package `dev.aetherflow.launcher` targets Android 15. This development build combines a list-based home with a paged grid. See [feature coverage](docs/FEATURE_PARITY_MATRIX.md) and [verification](docs/VERIFICATION.md) before testing.
 
+![Flow, drawer, Theme Studio, Canvas, a folder and custom tabs on Android 15](docs/Launcher-screens.jpg)
+
+These Android 15 test renders use sample entries. On a device the launcher reads installed apps and published shortcuts from Android.
+
 ## Install and try
 
 1. Install **AetherFlow-0.2.0.apk**, the optimized APK signed with a temporary Android debug key. With platform tools installed, run `adb install -r AetherFlow-0.2.0.apk` from your download directory. The larger `app-debug.apk` is for debugging. Both use the same test certificate.
@@ -17,6 +21,9 @@ The unsigned release APK requires signing with your own key before installation.
 ## New controls
 
 - **Flow** — Open Quick layout and choose Reorder favorites, or enable drag handles in Theme Studio. Drag a handle up or down. Hold the first or last app in an alphabet preview to scroll longer groups.
+- **Drawer** — Select List or Grid in Drawer settings, turn off Alphabet in every layout and turn on Fast scrollbar. Drag the right edge to see the current letter.
+- **Folders** — Open a group’s Folder options. Enter initials or an emoji, or choose a photo. A photo takes priority. Remove it to use the text or preview again. Adjust the crop with position and zoom controls.
+- **Notifications** — In Badges, choose Icon for a color sampled from the app. Hold an app with active notifications to choose which channels appear in AetherFlow. These controls leave Android’s notification delivery unchanged.
 - **Desktop** — Enable Drop icons to create folders and drag one icon onto another. Place a group from its member editor. Choose a search position and configure its two buttons. The optional dock overlay opens from the bottom edge.
 - **Widgets** — Choose a live widget and accept Android’s binding prompt. Open its placement settings to move it from the stack to a page, dock or group. On a page, drag the upper-left handle to move or the lower-right handle to resize.
 - **Gestures** — Bind a gesture to a launcher action, installed app, shortcut, exported activity, phone action or Tasker task. Hold an app to edit its three directional actions. Use a Tasker binding only for a task you trust.
@@ -38,13 +45,19 @@ cargo test --manifest-path rust-core/Cargo.toml
 bash scripts/check-packages.sh
 ```
 
-Gradle builds native libraries for all three targets under `app/src/main/jniLibs`. Dependencies and Robolectric's Android 15 runtime are downloaded during the first build. The source archive omits build caches, compiled native libraries and signing material.
+Gradle builds native libraries for all three targets under `app/src/main/jniLibs`. Dependencies and Robolectric's Android 10 and Android 15 runtimes are downloaded during the first build. The source archive omits build caches, compiled native libraries and signing material.
 
 - Debug output is `app/build/outputs/apk/debug/app-debug.apk`.
 - Release output is `app/build/outputs/apk/release/app-release-unsigned.apk`.
 - Test renders are written to `app/build/screens/`. UI test entries are local fixtures and are never included in the launcher catalogue on a device.
 
 The included GitHub Actions workflow runs tests, lint, APK builds and binary checks when installed at the root of a repository. It has read-only repository permissions. It uploads debug and unsigned release artifacts. The workflow does not hold a signing key. A local debug build or a fresh CI run will normally have a different test certificate from the download.
+
+To run the installation check against a booted test emulator, use the serial from `adb devices`. The optional previous build must be signed with the same key. The script checks the installed version, opens AetherFlow as Home, verifies the foreground activity and captures a screenshot. It leaves the default Home preference unchanged.
+
+```sh
+bash scripts/smoke-emulator.sh emulator-5554 AetherFlow-0.2.0.apk AetherFlow-test.apk
+```
 
 ## Design sources
 

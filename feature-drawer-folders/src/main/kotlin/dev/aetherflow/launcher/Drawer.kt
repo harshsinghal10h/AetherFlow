@@ -204,21 +204,43 @@ fun Drawer(rail: @Composable () -> Unit) {
                     LocalInk.current.muted,
                 )
             } else {
-                LazyColumn(
-                    Modifier.weight(1f)
-                        .padding(horizontal = if (style == "Wave" || flags) 22.dp else 0.dp),
-                    state = list,
-                ) {
-                    if (frequentShown)
-                        item {
-                            Section("Frequent")
-                            AppRows(frequent, cols)
-                            Section("All apps")
+                val thumb =
+                    p.yes("drawerThumb") &&
+                        !p.yes("drawerRail") &&
+                        !flags &&
+                        style in listOf("Grid", "List") &&
+                        all.isNotEmpty()
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    LazyColumn(
+                        Modifier.fillMaxSize()
+                            .padding(end = if (thumb) 24.dp else 0.dp)
+                            .padding(horizontal = if (style == "Wave" || flags) 22.dp else 0.dp),
+                        state = list,
+                    ) {
+                        if (frequentShown)
+                            item {
+                                Section("Frequent")
+                                AppRows(frequent, cols)
+                                Section("All apps")
+                            }
+                        items(all.chunked(count), key = { it.first().id }) { row ->
+                            if (count == 1) AppLine(row.first()) else AppRows(row, cols)
                         }
-                    items(all.chunked(count), key = { it.first().id }) { row ->
-                        if (count == 1) AppLine(row.first()) else AppRows(row, cols)
+                        if (all.isEmpty())
+                            item { Type("No apps here yet", 16, LocalInk.current.muted) }
                     }
-                    if (all.isEmpty()) item { Type("No apps here yet", 16, LocalInk.current.muted) }
+                    if (thumb) {
+                        val letters =
+                            all.chunked(count).map { row ->
+                                val c = h.label(row.first()).firstOrNull()?.uppercaseChar()
+                                if (c == null || !c.isLetter()) "#" else c.toString()
+                            }
+                        FastScroll(
+                            list,
+                            (if (frequentShown) listOf("★") else emptyList()) + letters,
+                            Modifier.align(Alignment.CenterEnd),
+                        )
+                    }
                 }
             }
             if (bottomTabs) groupTabs()
@@ -230,6 +252,104 @@ fun Drawer(rail: @Composable () -> Unit) {
                 }
         }
         if (tab != "Private" && (style == "Wave" || flags || p.yes("drawerRail"))) rail()
+    }
+}
+
+@Composable
+private fun FastScroll(state: LazyListState, labels: List<String>, modifier: Modifier) {
+    val ink = LocalInk.current
+    val scope = rememberCoroutineScope()
+    var touch by remember(labels) { mutableFloatStateOf(-1f) }
+    var job by remember { mutableStateOf<Job?>(null) }
+    fun jump(f: Float) {
+        val index = (f.coerceIn(0f, 1f) * labels.lastIndex).roundToInt()
+        job?.cancel()
+        job = scope.launch { state.scrollToItem(index) }
+    }
+    Box(
+        modifier
+            .fillMaxHeight()
+            .width(32.dp)
+            .semantics {
+                contentDescription = "Fast scroll"
+                progressBarRangeInfo =
+                    ProgressBarRangeInfo(
+                        (state.firstVisibleItemIndex.toFloat() / max(1, labels.lastIndex)).coerceIn(
+                            0f,
+                            1f,
+                        ),
+                        0f..1f,
+                    )
+                setProgress {
+                    jump(it)
+                    true
+                }
+            }
+            .pointerInput(labels, state) {
+                awaitEachGesture {
+                    var point = awaitFirstDown()
+                    try {
+                        do {
+                            point.consume()
+                            touch =
+                                (point.position.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                            jump(touch)
+                            point = awaitPointerEvent().changes.first()
+                        } while (point.pressed)
+                    } finally {
+                        touch = -1f
+                    }
+                }
+            }
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val f =
+                when {
+                    touch >= 0f -> touch
+                    !state.canScrollForward && state.canScrollBackward -> 1f
+                    else -> state.firstVisibleItemIndex.toFloat() / max(1, labels.lastIndex)
+                }.coerceIn(0f, 1f)
+            val x = center.x
+            val half = min(18.dp.toPx(), center.y)
+            val y = half + f * (size.height - half * 2)
+            drawLine(
+                ink.text.copy(.2f),
+                androidx.compose.ui.geometry.Offset(x, 0f),
+                androidx.compose.ui.geometry.Offset(x, size.height),
+                2.dp.toPx(),
+                StrokeCap.Round,
+            )
+            drawLine(
+                ink.accent,
+                androidx.compose.ui.geometry.Offset(x, y - half),
+                androidx.compose.ui.geometry.Offset(x, y + half),
+                if (touch >= 0f) 9.dp.toPx() else 5.dp.toPx(),
+                StrokeCap.Round,
+            )
+        }
+        if (touch >= 0f) {
+            val n = (touch * labels.lastIndex).roundToInt().coerceIn(labels.indices)
+            Box(
+                Modifier.offset(x = (-54).dp).fillMaxHeight(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier.requiredSize(48.dp)
+                        .graphicsLayer {
+                            val height = state.layoutInfo.viewportSize.height
+                            translationY = (touch - .5f) * max(0f, height - size.height)
+                        }
+                        .background(ink.accent, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Type(
+                        labels[n],
+                        22,
+                        if (ink.accent.luminance() > .179f) Color.Black else Color.White,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -392,6 +512,8 @@ fun Picker(bucket: String, title: String) {
                     p.save("dock", p.list("dock") - ("folder:" + title))
                     p.save("desk", p.list("desk") - ("folder:" + title))
                     p.set("phone." + title, "")
+                    p.set("photoIcon.folder:$title", "")
+                    p.set("coverText.$title", "")
                     p.list("widgets")
                         .filter { p.str("host.$it") == "Folder:" + title }
                         .forEach { p.set("host.$it", "Stack") }
@@ -506,11 +628,13 @@ fun EditApp() {
                     h.action("Reload")
                 }
             if (!e.work) Option("Choose photo icon") { h.document("Icon:" + e.id, "") }
-            if (p.str("photoIcon." + e.id).isNotBlank())
+            if (p.str("photoIcon." + e.id).isNotBlank()) {
+                CropEditor(e.id)
                 Option("Reset photo icon") {
                     p.set("photoIcon." + e.id, "")
                     h.action("Reload")
                 }
+            }
             SwitchRow("Require device unlock", e.id in p.list("appLock")) {
                 if (!it) h.action("Remove lock")
                 else if (
@@ -539,6 +663,26 @@ fun EditApp() {
             }
             SwitchRow("Hide notification text", e.id in p.list("private")) {
                 p.toggle("private", e.id)
+            }
+            if (
+                e.shortcut == null &&
+                    e.id !in p.list("private") &&
+                    e.id !in p.list("appLock") &&
+                    !h.focus
+            ) {
+                val active =
+                    h.notices
+                        .filter { it.user == e.user && it.packageName == e.pkg }
+                        .distinctBy { it.channelKey() }
+                if (active.isNotEmpty()) {
+                    Section("Show active channels in AetherFlow")
+                    active.forEach { n ->
+                        val key = n.channelKey()
+                        val name =
+                            h.channels[n.key]?.label.orEmpty().ifBlank { n.notification.channelId }
+                        SwitchRow(name, !p.yes(key)) { show -> p.set(key, !show) }
+                    }
+                }
             }
             if (e.shortcut == null)
                 Option("Hide app", "Use /hidden to show it again. Set a screen lock first.") {

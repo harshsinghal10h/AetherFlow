@@ -191,7 +191,8 @@ class AndroidHub(
         }
         scope.launch {
             AetherNotificationListener.updates.collect {
-                notices = it
+                channels = it.channels
+                notices = it.items
                 checkDigest()
             }
         }
@@ -349,7 +350,8 @@ class AndroidHub(
             !focus &&
                 slot > read &&
                 notices.any { n ->
-                    n.postTime in (read + 1)..slot &&
+                    acceptsNotice(n) &&
+                        n.postTime in (read + 1)..slot &&
                         chosen.any { it.pkg == n.packageName && it.user == n.user }
                 }
     }

@@ -103,44 +103,13 @@ class AppRepository(
                 val custom = prefs["photoIcon.$id"]?.takeIf { !work && it.startsWith("content://") }
                 val specific = prefs["customPack.$id"]?.takeIf { it in packs && !work }
                 val name = prefs["customResource.$id"]
-                val key = pack + id + custom + specific + name
+                val crop = IconCrop.from(prefs, id)
+                val key = pack + id + custom + specific + name + crop
                 val icon =
                     cache.get(key)
                         ?: runCatching {
                                 if (custom != null) {
-                                    val override =
-                                        runCatching {
-                                                android.graphics.ImageDecoder.decodeBitmap(
-                                                    android.graphics.ImageDecoder.createSource(
-                                                        context.contentResolver,
-                                                        android.net.Uri.parse(custom),
-                                                    )
-                                                ) { decoder, info, _ ->
-                                                    decoder.allocator =
-                                                        android.graphics.ImageDecoder
-                                                            .ALLOCATOR_SOFTWARE
-                                                    val w = info.size.width
-                                                    val h = info.size.height
-                                                    require(
-                                                        w > 0 &&
-                                                            h > 0 &&
-                                                            maxOf(w, h).toLong() <=
-                                                                minOf(w, h) * 16L
-                                                    )
-                                                    val ratio = 108f / minOf(w, h)
-                                                    val a = maxOf(108, (w * ratio).toInt())
-                                                    val b = maxOf(108, (h * ratio).toInt())
-                                                    decoder.setTargetSize(a, b)
-                                                    decoder.crop =
-                                                        android.graphics.Rect(
-                                                            (a - 108) / 2,
-                                                            (b - 108) / 2,
-                                                            (a - 108) / 2 + 108,
-                                                            (b - 108) / 2 + 108,
-                                                        )
-                                                }
-                                            }
-                                            .getOrNull()
+                                    val override = readIconPhoto(context, custom, crop)
                                     if (override != null) {
                                         cache.put(key, override)
                                         return@runCatching override

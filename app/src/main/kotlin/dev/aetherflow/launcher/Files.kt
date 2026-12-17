@@ -136,6 +136,9 @@ class Files(private val ctx: LauncherActivity, private val hub: Hub) {
                                         mapOf(
                                             "photoIcon." + task.drop(5) to uri.toString(),
                                             "icons." + task.drop(5) to "Original",
+                                            "cropX." + task.drop(5) to "50",
+                                            "cropY." + task.drop(5) to "50",
+                                            "cropZoom." + task.drop(5) to "100",
                                         )
                             }
                             "Photo" -> {

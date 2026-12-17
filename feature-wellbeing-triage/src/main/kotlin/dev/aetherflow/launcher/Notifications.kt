@@ -144,7 +144,7 @@ fun Wellbeing() {
                     }
                 val items =
                     h.notices.filter { n ->
-                        (!p.yes("hideOngoing", true) || !n.isOngoing) &&
+                        h.acceptsNotice(n) &&
                             chosen.any { it.pkg == n.packageName && it.user == n.user }
                     }
                 if (items.isEmpty())

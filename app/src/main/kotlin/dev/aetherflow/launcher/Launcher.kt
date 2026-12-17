@@ -265,17 +265,20 @@ fun Launcher(h: AndroidHub, widgets: WidgetHostManager) {
                 if (h.loaded) {
                     if (h.route == "Home") {
                         Box(Modifier.fillMaxSize().homeGestures(h)) {
-                            Workspace(
-                                flow = {
-                                    FlowHome(
-                                        { widgets.Stack() },
-                                        { Preview(it) },
-                                        { FolderRow(it) },
-                                    )
-                                },
-                                stack = { widgets.Stack() },
-                                rail = { Rail() },
-                            )
+                            // A mode change replaces the pager, dock and list as a unit.
+                            key(p.wide, h.mode) {
+                                Workspace(
+                                    flow = {
+                                        FlowHome(
+                                            { widgets.Stack() },
+                                            { Preview(it) },
+                                            { FolderRow(it) },
+                                        )
+                                    },
+                                    stack = { widgets.Stack() },
+                                    rail = { Rail() },
+                                )
+                            }
                         }
                         if (h.pull > 0f)
                             Box(

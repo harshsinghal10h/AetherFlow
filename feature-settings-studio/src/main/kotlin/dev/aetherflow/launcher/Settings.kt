@@ -237,6 +237,8 @@ fun Settings(transitions: List<String>, removeWidget: (String) -> Unit) {
                 Flip("Remember scroll position", "drawerMemory")
                 Flip("Floating card", "drawerCard")
                 Flip("Alphabet in every layout", "drawerRail")
+                if (!p.yes("drawerRail") && p.str("drawer", "Wave") in listOf("List", "Grid"))
+                    Flip("Fast scrollbar with letter preview", "drawerThumb")
                 Choose("Background", "drawerBg", "Glass|Frost|AMOLED|Custom")
                 if (p.str("drawerBg") == "Custom") {
                     Choose("Tint", "drawerColor", "Accent|Black|White|Coral|Blue|Gold")
@@ -460,6 +462,27 @@ fun Settings(transitions: List<String>, removeWidget: (String) -> Unit) {
                     "Grid|Nine|Stack|Fan|Line|Ring|Radial|Cover",
                     p.str("preview", "Grid"),
                 )
+                Section("Custom cover")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FolderIcon(name, 54)
+                    Spacer(Modifier.width(12.dp))
+                    Field(p.str("coverText.$name"), "Emoji or initials", Modifier.weight(1f)) {
+                        p.set(
+                            "coverText.$name",
+                            it.substring(
+                                0,
+                                it.offsetByCodePoints(0, minOf(8, it.codePointCount(0, it.length))),
+                            ),
+                        )
+                    }
+                }
+                Option("Choose cover photo", "A photo takes priority over initials and previews.") {
+                    h.document("Icon:" + id, "")
+                }
+                if (p.str("photoIcon.$id").isNotBlank()) {
+                    CropEditor(id)
+                    Option("Remove cover photo") { p.set("photoIcon.$id", "") }
+                }
                 Binding("Swipe up", "swipeUp.$id", "Open folder")
                 Binding("Swipe down", "swipeDown.$id")
                 Binding("Swipe right", "right.$id", "Open folder")
@@ -550,7 +573,7 @@ fun Settings(transitions: List<String>, removeWidget: (String) -> Unit) {
             "Badges" -> {
                 Choose("Type", "badges", "Count|Dot|Avatar|Off")
                 Choose("Position", "badgeCorner", "Top right|Top left|Bottom right|Bottom left")
-                Choose("Color", "badgeColor", "Accent|White|Black|Coral|Blue|Gold")
+                Choose("Color", "badgeColor", "Accent|Icon|White|Black|Coral|Blue|Gold")
                 SettingSlider("Size", "badgeSize", 16, 10..26)
                 SettingSlider("Border", "badgeBorder", 1, 0..4)
                 Flip("Translucent fill", "badgeGlass")

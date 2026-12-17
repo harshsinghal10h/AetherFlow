@@ -70,6 +70,8 @@ val hostCore by tasks.registering(Exec::class) {
 }
 tasks.withType<Test>().configureEach {
     dependsOn(hostCore)
+    // Native JNI libraries are scoped to the Android test class loader.
+    forkEvery = 1
     systemProperty("java.library.path", rootProject.file("rust-core/target/debug").absolutePath)
     System.getProperties().stringPropertyNames().filter { it.startsWith("robolectric.") || it.contains("proxyHost") || it.contains("proxyPort") || it.endsWith("trustStore") }.forEach { systemProperty(it, System.getProperty(it)) }
 }

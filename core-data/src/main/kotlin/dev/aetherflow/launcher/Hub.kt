@@ -1,6 +1,7 @@
 package dev.aetherflow.launcher
 
 import android.app.Notification
+import android.app.NotificationManager
 import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
 import android.media.session.MediaController
@@ -126,12 +127,18 @@ class Layout(private val persist: (Map<String, String>) -> Unit) {
     fun export() = JSONObject().put("schema", 1).put("values", JSONObject(snapshot())).toString()
 }
 
+@Immutable data class NoticeChannel(val importance: Int, val label: String)
+
+fun StatusBarNotification.channelKey() =
+    "channel.${user.hashCode()}.${packageName.length}.$packageName.${notification.channelId}"
+
 @Stable
 abstract class Hub(val prefs: Layout) {
     var apps by mutableStateOf<List<Entry>>(emptyList())
     var profiles by mutableStateOf<List<Profile>>(emptyList())
     var privateApps by mutableStateOf<List<Entry>>(emptyList())
     var shortcuts by mutableStateOf<List<Entry>>(emptyList())
+    var channels by mutableStateOf<Map<String, NoticeChannel>>(emptyMap())
     var notices by mutableStateOf<List<StatusBarNotification>>(emptyList())
     var controller by mutableStateOf<MediaController?>(null)
     var mediaRevision by mutableIntStateOf(0)
@@ -259,7 +266,7 @@ abstract class Hub(val prefs: Layout) {
 val LocalHub = staticCompositionLocalOf<Hub> { error("Missing launcher host") }
 
 val themeFields =
-    "clock clockSize shape icons icon labels text alignment style ink glass blur bend glint fringe motion dim pack rail railMode offset badges badgeColor badgeSize badgeCorner badgeBorder badgeFill scrollWall vignette labelWeight labelSize labelColor labelLines labelShadow fontFamily dockStyle barStyle barColor accent nightStart nightEnd curvature"
+    "clock clockSize shape icons icon labels text alignment style ink glass blur bend glint fringe motion dim pack rail railMode offset badges badgeColor badgeSize badgeCorner badgeBorder badgeGlass scrollWall vignette labelWeight labelSize labelColor labelLines labelShadow fontFamily dockStyle barStyle barColor accent nightStart nightEnd curvature"
         .split(" ")
         .toSet()
 
@@ -305,6 +312,15 @@ fun Layout.groupDrop(id: String, target: String): String? {
     return n
 }
 
+fun Hub.acceptsNotice(n: StatusBarNotification): Boolean {
+    if (prefs.yes("hideOngoing", true) && n.isOngoing) return false
+    if (prefs.yes(n.channelKey())) return false
+    val importance = channels[n.key]?.importance ?: NotificationManager.IMPORTANCE_UNSPECIFIED
+    if (prefs.yes("hideSilent") && importance in 0 until NotificationManager.IMPORTANCE_DEFAULT)
+        return false
+    return true
+}
+
 fun Hub.fromApp(e: Entry): List<StatusBarNotification> {
     if (
         focus ||
@@ -314,12 +330,7 @@ fun Hub.fromApp(e: Entry): List<StatusBarNotification> {
             e.id in prefs.list("appLock")
     )
         return emptyList()
-    return notices.filter {
-        it.packageName == e.pkg &&
-            it.user == e.user &&
-            (!prefs.yes("hideOngoing", true) || !it.isOngoing) &&
-            (!prefs.yes("hideSilent") || it.notification.priority >= Notification.PRIORITY_DEFAULT)
-    }
+    return notices.filter { it.packageName == e.pkg && it.user == e.user && acceptsNotice(it) }
 }
 
 fun Hub.chooseAction(key: String) {

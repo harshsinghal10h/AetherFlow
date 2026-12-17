@@ -260,4 +260,124 @@ class LauncherTest {
             assertEquals(widget, h.position("widget:42"))
         }
     }
+
+    @Test
+    fun fastScrollAndGroupCovers() {
+        val h = ui.activity.hub
+        ui.waitUntil(30000) { h.loaded }
+        ui.runOnIdle {
+            val user = android.os.Process.myUserHandle()
+            h.apps =
+                (1..80).map {
+                    val name = "Tool " + it.toString().padStart(2, '0')
+                    Entry(name, name, name, user, null)
+                }
+            h.prefs.set("drawer", "List")
+            h.prefs.set("drawerThumb", true)
+            h.prefs.set("drawerRail", false)
+            h.prefs.save("groups", listOf("Travel"))
+            h.prefs.save("members.Travel", listOf(h.apps.first().id))
+            h.go("Apps")
+        }
+        ui.onNodeWithContentDescription("Fast scroll").performTouchInput {
+            swipe(topCenter, bottomCenter, 320)
+        }
+        ui.onNodeWithText("Tool 80").assertIsDisplayed()
+        ui.runOnIdle {
+            h.group = "Travel"
+            h.go("Folder options")
+        }
+        ui.onAllNodes(hasSetTextAction()).onFirst().performTextInput("TX")
+        ui.runOnIdle { assertEquals("TX", h.prefs.str("coverText.Travel")) }
+        ui.onNodeWithText("Choose cover photo").assertExists()
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun noticeRankingAndChannelControls() {
+        val h = ui.activity.hub
+        ui.waitUntil(30000) { h.loaded }
+        ui.runOnIdle {
+            val user = android.os.Process.myUserHandle()
+            val app = Entry("Mail", "Mail", "org.example.mail", user, null)
+            val notification =
+                android.app.Notification.Builder(ui.activity, "mail")
+                    .setContentTitle("Inbox")
+                    .build()
+            val n =
+                android.service.notification.StatusBarNotification(
+                    app.pkg,
+                    app.pkg,
+                    11,
+                    null,
+                    10001,
+                    1,
+                    0,
+                    notification,
+                    user,
+                    123L,
+                )
+            h.notices = listOf(n)
+            h.prefs.set("hideSilent", true)
+            h.channels =
+                mapOf(
+                    n.key to NoticeChannel(android.app.NotificationManager.IMPORTANCE_LOW, "Mail")
+                )
+            assertTrue(h.fromApp(app).isEmpty())
+            h.channels =
+                mapOf(
+                    n.key to NoticeChannel(android.app.NotificationManager.IMPORTANCE_HIGH, "Mail")
+                )
+            assertEquals(listOf(n), h.fromApp(app))
+            h.prefs.set(n.channelKey(), true)
+            assertFalse(h.acceptsNotice(n))
+            assertTrue(h.fromApp(app).isEmpty())
+            h.prefs.set(n.channelKey(), false)
+            h.prefs.save("digest", listOf(app.id))
+            assertTrue(h.acceptsNotice(n))
+            assertTrue(h.fromApp(app).isEmpty())
+        }
+    }
+
+    @Test
+    fun photosAndBadgeColors() {
+        val (w, h, rect) = IconCrop(100, 0, 200).bounds(800, 400)
+        assertEquals(432, w)
+        assertEquals(216, h)
+        assertEquals(android.graphics.Rect(324, 0, 432, 108), rect)
+        assertTrue(runCatching { IconCrop().bounds(1024, 2) }.isFailure)
+        val b = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)
+        val fallback = androidx.compose.ui.graphics.Color.Blue
+        assertEquals(fallback, iconPalette(b, fallback))
+        b.eraseColor(android.graphics.Color.RED)
+        assertEquals(androidx.compose.ui.graphics.Color.Red, iconPalette(b, fallback))
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w800dp-h720dp-land-mdpi")
+    fun wideLayoutIsIndependent() {
+        val activity = ui.activity
+        val h = activity.hub
+        ui.waitUntil(30000) { h.loaded && h.prefs.wide }
+        ui.runOnIdle {
+            h.prefs.set("mode", "Hybrid")
+            h.prefs.save("favorites", listOf("Calendar", "Camera"))
+            assertEquals("Hybrid", h.prefs.snapshot()["wide.mode"])
+            assertNotEquals("Hybrid", h.prefs.snapshot()["mode"])
+            h.apps =
+                listOf("Calendar", "Camera").map {
+                    Entry(it, it, it, android.os.Process.myUserHandle(), null)
+                }
+            h.action("Flow")
+        }
+        ui.onNodeWithText("Calendar").assertIsDisplayed()
+        ui.runOnIdle {
+            val dir = File("build/screens")
+            dir.mkdirs()
+            val image = activity.window.decorView.drawToBitmap()
+            File(dir, "wide-flow.png").outputStream().use {
+                assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+        }
+    }
 }

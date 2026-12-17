@@ -29,9 +29,14 @@ class AetherAccessibilityService : AccessibilityService() {
     }
 }
 
+data class NoticeSnapshot(
+    val items: List<StatusBarNotification> = emptyList(),
+    val channels: Map<String, NoticeChannel> = emptyMap(),
+)
+
 class AetherNotificationListener : NotificationListenerService() {
     companion object {
-        val updates = MutableStateFlow<List<StatusBarNotification>>(emptyList())
+        val updates = MutableStateFlow(NoticeSnapshot())
         var service: AetherNotificationListener? = null
             private set
     }
@@ -43,7 +48,7 @@ class AetherNotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         service = null
-        updates.value = emptyList()
+        updates.value = NoticeSnapshot()
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -54,8 +59,24 @@ class AetherNotificationListener : NotificationListenerService() {
         refresh()
     }
 
+    override fun onNotificationRankingUpdate(rankingMap: RankingMap) {
+        if (service === this) publish(updates.value.items, rankingMap)
+    }
+
+    private fun publish(active: List<StatusBarNotification>, rankings: RankingMap?) {
+        val info = mutableMapOf<String, NoticeChannel>()
+        for (item in active) {
+            val rank = Ranking()
+            if (rankings?.getRanking(item.key, rank) == true) {
+                val label = rank.channel?.name?.toString()?.take(60).orEmpty()
+                info[item.key] = NoticeChannel(rank.importance, label)
+            }
+        }
+        updates.value = NoticeSnapshot(active, info)
+    }
+
     private fun refresh() {
-        updates.value =
+        val active =
             runCatching {
                     activeNotifications
                         .filter {
@@ -67,6 +88,7 @@ class AetherNotificationListener : NotificationListenerService() {
                         .sortedByDescending { it.postTime }
                 }
                 .getOrDefault(emptyList())
+        publish(active, runCatching { currentRanking }.getOrNull())
     }
 }
 

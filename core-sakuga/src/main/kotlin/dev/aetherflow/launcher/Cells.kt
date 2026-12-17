@@ -34,6 +34,40 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.*
 import kotlinx.coroutines.*
 
+// Sample a bounded grid and prefer opaque, chromatic pixels over white icon backgrounds.
+fun iconPalette(bitmap: android.graphics.Bitmap?, fallback: Color): Color {
+    if (
+        bitmap == null ||
+            bitmap.isRecycled ||
+            bitmap.config == android.graphics.Bitmap.Config.HARDWARE
+    )
+        return fallback
+    var weight = 0f
+    var red = 0f
+    var green = 0f
+    var blue = 0f
+    for (y in 0..7) for (x in 0..7) {
+        val color =
+            Color(
+                bitmap.getPixel((2 * x + 1) * bitmap.width / 16, (2 * y + 1) * bitmap.height / 16)
+            )
+        if (color.alpha < .55f) continue
+        val intensity =
+            maxOf(color.red, color.green, color.blue) - minOf(color.red, color.green, color.blue)
+        val w = color.alpha * (.02f + intensity * intensity)
+        weight += w
+        red += color.red * w
+        green += color.green * w
+        blue += color.blue * w
+    }
+    if (weight == 0f) return fallback
+    return Color(
+        (red / weight).coerceIn(0f, 1f),
+        (green / weight).coerceIn(0f, 1f),
+        (blue / weight).coerceIn(0f, 1f),
+    )
+}
+
 @Composable
 fun AppGlyph(e: Entry, size: Int = 44, showBadge: Boolean = true) {
     val h = LocalHub.current
@@ -138,7 +172,10 @@ fun AppGlyph(e: Entry, size: Int = 44, showBadge: Boolean = true) {
                     "Bottom right" -> Alignment.BottomEnd
                     else -> Alignment.TopEnd
                 }
-            val fill = paletteColor(p.str("badgeColor"), ink)
+            val fill =
+                if (p.str("badgeColor") == "Icon")
+                    remember(img, ink.accent) { iconPalette(img, ink.accent) }
+                else paletteColor(p.str("badgeColor"), ink)
             val px = p.num("badgeSize", 16, 10..26)
             val context = LocalContext.current
             val first = notices.first()
@@ -182,7 +219,7 @@ fun AppGlyph(e: Entry, size: Int = 44, showBadge: Boolean = true) {
                     Type(
                         if (notices.size > 99) "99+" else notices.size.toString(),
                         (px * .68f).roundToInt(),
-                        if (fill.luminance() > .38f) Color.Black else Color.White,
+                        if (fill.luminance() > .179f) Color.Black else Color.White,
                         Modifier.padding(horizontal = 4.dp),
                         FontWeight.Bold,
                     )
@@ -310,7 +347,30 @@ fun FolderIcon(name: String, size: Int) {
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (members.isEmpty()) Type(name.take(1), 18)
+        val letter = p.str("coverText.$name")
+        val id = "folder:$name"
+        val uri = p.str("photoIcon.$id")
+        val context = LocalContext.current
+        val crop =
+            IconCrop(
+                p.num("cropX.$id", 50),
+                p.num("cropY.$id", 50),
+                p.num("cropZoom.$id", 100, 100..250),
+            )
+        var image by remember(uri) { mutableStateOf<ImageBitmap?>(null) }
+        LaunchedEffect(uri, crop) {
+            if (uri.isNotBlank()) {
+                delay(100)
+                image =
+                    withContext(Dispatchers.IO) {
+                        readIconPhoto(context, uri, crop)?.asImageBitmap()
+                    }
+            }
+        }
+        if (image != null) Image(image!!, null, Modifier.fillMaxSize().clip(shape))
+        else if (letter.isNotBlank())
+            Type(letter, (size * .50f).roundToInt(), weight = FontWeight.Bold)
+        else if (members.isEmpty()) Type(name.take(1), 18)
         else
             members.forEachIndexed { i, e ->
                 val t = i * 2f * PI.toFloat() / members.size - PI.toFloat() / 2
