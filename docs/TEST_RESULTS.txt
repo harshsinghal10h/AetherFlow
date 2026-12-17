@@ -13,6 +13,7 @@ fixtures
 contrast
 backups
 query_sample
+CompatibilityTest.android10HomeAndDrawer
 FeatureTest.themeProfileDoesNotReplaceLayout
 FeatureTest.packLayersAndAliases
 FeatureTest.layoutReorderingAndFolderDrop
@@ -21,9 +22,13 @@ FeatureTest.feedSafetyAndFormats
 FeatureTest.scheduleRollsOverMidnight
 FeatureTest.sessionsExcludeIdleAndResetAtBreak
 FeatureTest.migrationMapsFoldersAndWorkProfiles
+LauncherTest.photosAndBadgeColors
 LauncherTest.gestureTargetsAndPrivacy
 LauncherTest.placementUsesSpansAndLayoutLock
+LauncherTest.fastScrollAndGroupCovers
+LauncherTest.noticeRankingAndChannelControls
 LauncherTest.navigate
+LauncherTest.wideLayoutIsIndependent
 BridgeTest.sharedFixtures
 BridgeTest.rejectedRequest
 
@@ -71,7 +76,7 @@ armeabi-v7a
     92: 0011c1d1  2804 FUNC    GLOBAL DEFAULT   12 Java_dev_aetherflow_bridge_AetherNative_exchange
 x86_64
     97: 00000000001ac530  5328 FUNC    GLOBAL DEFAULT   13 Java_dev_aetherflow_bridge_AetherNative_exchange
-58468c81bb8952e8a8e3ee904b466064b8b8999a56b8f4e47ee695f5694ba7b9  app/build/outputs/apk/debug/app-debug.apk
-05a318bcf7c372ecc673bd8edfb29c78f375a52abbff08f89bf6f2c022e92e0a  app/build/outputs/apk/release/app-release-unsigned.apk
-8efdfef057b9e99ca2237879d28d114cc0f2e674e1dae16e78a32fa62bcfee03  ../AetherFlow-0.2.0.apk
+d6d7d8ef294be88a6a56722962be597a18d57e40d8d3178eab0e888673712aeb  app/build/outputs/apk/debug/app-debug.apk
+cc41f427e6fa5bfb31ef2f86ea60137bbabf813d151a9b3d4a2efb15238da0d3  app/build/outputs/apk/release/app-release-unsigned.apk
+9d211b88d6310b52ae95d14965a9dfd61e4701d495c83e4b0efde1c696259169  ../AetherFlow-0.2.0.apk
 
